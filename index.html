@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberCare — Connexion</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+
+<div class="auth-page">
+
+  <!-- ===== CÔTÉ VISUEL ===== -->
+  <div class="auth-visual">
+    <div class="auth-visual-grid"></div>
+
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🛡️</div>
+      <div>
+        <div class="auth-logo-text">CyberCare</div>
+        <div class="auth-logo-sub">Formation Cybersécurité Médicale</div>
+      </div>
+    </div>
+
+    <div class="auth-visual-content">
+      <h2>Protégez les données de vos <span>patients</span> au quotidien</h2>
+      <p>Plateforme de formation en cybersécurité conçue spécifiquement pour le personnel médical et hospitalier.</p>
+
+      <div class="auth-features">
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">🎣</div>
+          <div class="auth-feature-text">
+            <strong>Reconnaître le Phishing</strong>
+            <span>Protégez-vous des e-mails malveillants ciblant les hôpitaux</span>
+          </div>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">⚖️</div>
+          <div class="auth-feature-text">
+            <strong>RGPD & Données de Santé</strong>
+            <span>Maîtrisez vos obligations légales sur la confidentialité</span>
+          </div>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">🚨</div>
+          <div class="auth-feature-text">
+            <strong>Gestion des Incidents</strong>
+            <span>Savoir réagir face à une cyberattaque en milieu médical</span>
+          </div>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">🧠</div>
+          <div class="auth-feature-text">
+            <strong>Quiz & Certifications</strong>
+            <span>Validez vos acquis et obtenez vos badges de compétences</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-stats">
+        <div class="auth-stat-item">
+          <span class="auth-stat-n">6</span>
+          <div class="auth-stat-l">Modules</div>
+        </div>
+        <div class="auth-stat-item">
+          <span class="auth-stat-n">58</span>
+          <div class="auth-stat-l">Questions</div>
+        </div>
+        <div class="auth-stat-item">
+          <span class="auth-stat-n">100%</span>
+          <div class="auth-stat-l">Gratuit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CÔTÉ FORMULAIRE ===== -->
+  <div class="auth-form-side">
+    <div class="auth-form-box fade-up">
+
+      <div class="auth-form-header">
+        <h1>Bienvenue 👋</h1>
+        <p>Connectez-vous ou créez votre compte pour accéder à vos formations.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="panel-login">Connexion</button>
+        <button class="auth-tab" data-tab="panel-register">Inscription</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="auth-panel active" id="panel-login">
+        <div class="alert" id="login-alert"></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="login-email">Adresse e-mail</label>
+            <div class="input-icon-wrapper">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="login-email" class="form-input" placeholder="vous@hopital.fr" autocomplete="email" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">
+              Mot de passe
+              <span style="float:right;font-weight:500;cursor:pointer;color:var(--blue);font-size:12px" onclick="alert('Utilisez le compte démo ou créez un nouveau compte.')">Mot de passe oublié ?</span>
+            </label>
+            <div class="pwd-wrapper input-icon-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="login-password" class="form-input" placeholder="••••••••" autocomplete="current-password" />
+              <button type="button" class="toggle-pwd-btn" data-target="login-password">👁️</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-full" id="login-btn">
+            Se connecter →
+          </button>
+        </form>
+
+        <div class="form-divider">ou</div>
+
+        <div class="demo-card">
+          <div class="demo-card-label">Compte démo — accès immédiat</div>
+          <div class="demo-card-inner">
+            <div>
+              <div class="demo-card-name">Sophie Martin · Infirmière</div>
+              <div class="demo-card-creds">demo@cybercare.fr &nbsp;·&nbsp; Demo1234!</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="fillDemo()">Utiliser →</button>
+          </div>
+        </div>
+
+        <div class="auth-form-footer">
+          Pas encore de compte ? <a onclick="switchTab('panel-register')">Créer un compte</a>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-panel" id="panel-register">
+        <div class="alert" id="register-alert"></div>
+
+        <form id="register-form" novalidate>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="reg-prenom">Prénom</label>
+              <input type="text" id="reg-prenom" class="form-input" placeholder="Marie" autocomplete="given-name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-nom">Nom</label>
+              <input type="text" id="reg-nom" class="form-input" placeholder="Dupont" autocomplete="family-name" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-email">E-mail professionnel</label>
+            <div class="input-icon-wrapper">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="reg-email" class="form-input" placeholder="m.dupont@chu.fr" autocomplete="email" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Votre fonction</label>
+            <div class="role-options">
+              <input type="radio" name="role" id="role-medecin"    class="role-option" value="medecin">
+              <label for="role-medecin">    <span>👨‍⚕️</span>Médecin</label>
+              <input type="radio" name="role" id="role-infirmier"  class="role-option" value="infirmier" checked>
+              <label for="role-infirmier">  <span>🩺</span>Infirmier(e)</label>
+              <input type="radio" name="role" id="role-technicien" class="role-option" value="technicien">
+              <label for="role-technicien"> <span>🔬</span>Technicien</label>
+              <input type="radio" name="role" id="role-admin"      class="role-option" value="admin">
+              <label for="role-admin">      <span>🖥️</span>Administratif</label>
+              <input type="radio" name="role" id="role-cadre"      class="role-option" value="cadre">
+              <label for="role-cadre">      <span>📋</span>Cadre</label>
+              <input type="radio" name="role" id="role-pharmacien" class="role-option" value="pharmacien">
+              <label for="role-pharmacien"> <span>💊</span>Pharmacien</label>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="reg-hopital">Établissement</label>
+              <input type="text" id="reg-hopital" class="form-input" placeholder="CHU Paris" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-service">Service</label>
+              <input type="text" id="reg-service" class="form-input" placeholder="Urgences" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Mot de passe</label>
+            <div class="pwd-wrapper input-icon-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="reg-password" class="form-input" placeholder="Min. 8 car., 1 majuscule, 1 chiffre" />
+              <button type="button" class="toggle-pwd-btn" data-target="reg-password">👁️</button>
+            </div>
+            <div class="password-strength">
+              <div class="strength-bars" id="strength-bars">
+                <div class="strength-bar"></div>
+                <div class="strength-bar"></div>
+                <div class="strength-bar"></div>
+                <div class="strength-bar"></div>
+              </div>
+              <div class="strength-label" id="strength-label"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-confirm">Confirmer le mot de passe</label>
+            <div class="pwd-wrapper input-icon-wrapper">
+              <span class="input-icon">🔑</span>
+              <input type="password" id="reg-confirm" class="form-input" placeholder="••••••••" />
+              <button type="button" class="toggle-pwd-btn" data-target="reg-confirm">👁️</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-full" id="register-btn">
+            Créer mon compte →
+          </button>
+        </form>
+
+        <div class="auth-form-footer">
+          Déjà un compte ? <a onclick="switchTab('panel-login')">Se connecter</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+function fillDemo() {
+  document.getElementById('login-email').value    = 'demo@cybercare.fr';
+  document.getElementById('login-password').value = 'Demo1234!';
+}
+function switchTab(panelId) {
+  document.querySelector(`[data-tab="${panelId}"]`).click();
+}
+// Toggle password buttons
+document.querySelectorAll('.toggle-pwd-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.target);
+    if (!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁️' : '🙈';
+  });
+});
+</script>
+</body>
+</html>

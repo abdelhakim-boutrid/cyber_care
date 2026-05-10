@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberCare — Profil</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo"><div class="nav-logo-icon">🛡️</div>Cyber<span>Care</span></div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html" class="nav-link">🏠 Accueil</a></li>
+    <li><a href="modules.html"   class="nav-link">📚 Modules</a></li>
+    <li><a href="quiz.html"      class="nav-link">🧠 Quiz</a></li>
+    <li><a href="profile.html"   class="nav-link active">👤 Profil</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-avatar" data-user-avatar>?</div>
+    <button class="btn btn-outline btn-sm" data-logout>Déconnexion</button>
+  </div>
+</nav>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Menu principal</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">🏠</span> Accueil</a>
+        <a href="modules.html"   class="sidebar-link"><span class="sidebar-icon">📚</span> Modules</a>
+        <a href="quiz.html"      class="sidebar-link"><span class="sidebar-icon">🧠</span> Quiz</a>
+        <a href="profile.html"   class="sidebar-link active"><span class="sidebar-icon">👤</span> Mon Profil</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" data-logout>
+        <div class="sidebar-avatar" data-user-avatar>?</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" data-user-name>Chargement...</div>
+          <div class="sidebar-user-role" data-user-role></div>
+        </div>
+        <span style="color:var(--text-3);font-size:14px;margin-left:auto">↪</span>
+      </div>
+    </div>
+  </aside>
+  <main class="main-content" id="profile-main"></main>
+</div>
+
+<!-- Modal édition -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Modifier le profil</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="alert" id="edit-alert"></div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Prénom</label>
+        <input type="text" id="edit-prenom" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nom</label>
+        <input type="text" id="edit-nom" class="form-input" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Établissement</label>
+      <input type="text" id="edit-hopital" class="form-input" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Service</label>
+      <input type="text" id="edit-service" class="form-input" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fonction</label>
+      <select id="edit-role" class="form-select">
+        <option value="medecin">👨‍⚕️ Médecin</option>
+        <option value="infirmier">🩺 Infirmier(e)</option>
+        <option value="technicien">🔬 Technicien</option>
+        <option value="admin">🖥️ Administratif</option>
+        <option value="cadre">📋 Cadre de santé</option>
+        <option value="pharmacien">💊 Pharmacien(ne)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+      <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveProfile()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+let currentUser = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  currentUser = window.CyberCare.requireAuth();
+  if (!currentUser) return;
+  window.CyberCare.initSidebar('profile');
+  buildProfile();
+});
+
+function buildProfile() {
+  const u       = currentUser;
+  const prog    = u.progression || {};
+  const scores  = u.quizScores  || [];
+  const certs   = u.certifications || [];
+  const modules = window.CyberCare.MODULES;
+  const overall = window.CyberCare.calcOverallProgress(prog);
+  const best    = scores.length ? Math.max(...scores.map(s => s.score)) : 0;
+
+  const ALL_CERTS = modules.map(m => ({
+    key:  `${m.id}_basic`,
+    name: m.titre, icon: m.icon,
+    date: scores.filter(s => s.module===m.id && s.score>=70).slice(-1)[0]?.date,
+  }));
+
+  document.getElementById('profile-main').innerHTML = `
+    <div class="page-header fade-up">
+      <p class="page-header-label">Mon compte</p>
+      <h1>Mon profil</h1>
+      <p>Gérez vos informations et suivez vos accomplissements.</p>
+    </div>
+
+    <div class="profile-layout fade-up-2">
+
+      <!-- Carte gauche -->
+      <div>
+        <div class="profile-card-left">
+          <div class="profile-avatar-big">${u.avatar}</div>
+          <div class="profile-name">${u.prenom} ${u.nom}</div>
+          <div class="profile-role-text">${window.CyberCare.ROLE_LABELS[u.role]||u.role}</div>
+          <span class="badge badge-blue" style="margin-bottom:10px">${u.service}</span>
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:3px">🏥 ${u.hopital}</div>
+          <div style="font-size:11px;color:var(--text-3)">📅 Inscrit le ${window.CyberCare.formatDate(u.dateInscription)}</div>
+
+          <div class="profile-stats-mini">
+            <div class="profile-stat-mini">
+              <div class="profile-stat-mini-n" style="color:var(--blue)">${overall}%</div>
+              <div class="profile-stat-mini-l">Progression</div>
+            </div>
+            <div class="profile-stat-mini">
+              <div class="profile-stat-mini-n" style="color:var(--green)">${certs.length}</div>
+              <div class="profile-stat-mini-l">Certifs</div>
+            </div>
+            <div class="profile-stat-mini">
+              <div class="profile-stat-mini-n" style="color:var(--teal)">${scores.length}</div>
+              <div class="profile-stat-mini-l">Quiz</div>
+            </div>
+            <div class="profile-stat-mini">
+              <div class="profile-stat-mini-n" style="color:var(--amber)">${best ? best+'%' : '—'}</div>
+              <div class="profile-stat-mini-l">Meilleur</div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:7px">
+            <button class="btn btn-primary btn-sm" onclick="openEditModal()" style="width:100%;justify-content:center">✏️ Modifier le profil</button>
+            <button class="btn btn-danger btn-sm" onclick="if(confirm('Réinitialiser toute la progression ?'))resetProgress()" style="width:100%;justify-content:center">🔄 Réinitialiser</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Droite -->
+      <div class="profile-right">
+
+        <!-- Progression par module -->
+        <div class="profile-section-card">
+          <div class="profile-section-title">📊 Progression par module</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            ${modules.map(m => {
+              const pct = prog[m.id] || 0;
+              return `
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                    <span style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">
+                      ${m.icon} ${m.titre}
+                    </span>
+                    <span style="font-size:12px;font-weight:700;color:${pct>=100?'var(--green)':pct>0?'var(--blue)':'var(--text-3)'}">${pct}%</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="profile-section-card">
+          <div class="profile-section-title">🏅 Certifications</div>
+          <div class="certif-grid">
+            ${ALL_CERTS.map(c => {
+              const got = certs.includes(c.key);
+              return `
+                <div class="certif-card ${got?'':'locked'}">
+                  <div class="certif-icon">${got ? c.icon : '🔒'}</div>
+                  <div class="certif-name">${c.name}</div>
+                  <div class="certif-date">${got ? (c.date ? window.CyberCare.formatDate(c.date) : 'Obtenue') : 'Score ≥ 70% requis'}</div>
+                  ${got ? '<div style="margin-top:5px"><span class="badge badge-green">✅ Obtenue</span></div>' : ''}
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Historique quiz -->
+        <div class="profile-section-card">
+          <div class="profile-section-title">📋 Historique des quiz</div>
+          ${scores.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">🧠</div>
+              <h3>Aucun quiz complété</h3>
+              <p>Commencez un quiz pour voir votre historique ici.</p>
+              <a href="quiz.html" class="btn btn-primary btn-sm" style="margin-top:12px;display:inline-flex">Faire un quiz →</a>
+            </div>` : `
+            <div style="overflow-x:auto">
+              <table style="width:100%">
+                <thead>
+                  <tr>
+                    <th>Module</th>
+                    <th>Score</th>
+                    <th>Résultat</th>
+                    <th>Date</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[...scores].reverse().map(s => {
+                    const mod  = modules.find(m => m.id===s.module);
+                    const pass = s.score >= 70;
+                    return `
+                      <tr>
+                        <td><span style="margin-right:5px">${mod?.icon||'🧠'}</span>${mod?.titre||s.module}</td>
+                        <td style="font-weight:700;color:${pass?'var(--green)':'var(--red)'}">${s.score}%</td>
+                        <td><span class="badge ${pass?'badge-green':'badge-red'}">${pass?'✅ Réussi':'❌ Échoué'}</span></td>
+                        <td style="color:var(--text-3)">${window.CyberCare.formatDate(s.date)}</td>
+                        <td><a href="quiz.html?module=${s.module}" class="btn btn-outline btn-sm">Refaire</a></td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>`}
+        </div>
+
+      </div>
+    </div>`;
+}
+
+function openEditModal() {
+  const u = currentUser;
+  document.getElementById('edit-prenom').value  = u.prenom;
+  document.getElementById('edit-nom').value     = u.nom;
+  document.getElementById('edit-hopital').value = u.hopital;
+  document.getElementById('edit-service').value = u.service;
+  document.getElementById('edit-role').value    = u.role;
+  document.getElementById('edit-modal').classList.add('active');
+}
+function closeModal() { document.getElementById('edit-modal').classList.remove('active'); }
+
+function saveProfile() {
+  const prenom  = document.getElementById('edit-prenom').value.trim();
+  const nom     = document.getElementById('edit-nom').value.trim();
+  const hopital = document.getElementById('edit-hopital').value.trim();
+  const service = document.getElementById('edit-service').value.trim();
+  const role    = document.getElementById('edit-role').value;
+  const alertEl = document.getElementById('edit-alert');
+
+  if (!prenom||!nom||!hopital||!service) {
+    alertEl.className = 'alert alert-error show';
+    alertEl.innerHTML = '⚠️ Tous les champs sont requis.';
+    return;
+  }
+
+  const users = window.CyberCare.getUsers();
+  const idx   = users.findIndex(u => u.id === currentUser.id);
+  if (idx === -1) return;
+
+  users[idx] = { ...users[idx], prenom, nom, hopital, service, role, avatar:`${prenom[0]}${nom[0]}`.toUpperCase() };
+  window.CyberCare.saveUsers(users);
+  window.CyberCare.updateSessionUser(users[idx]);
+  currentUser = users[idx];
+
+  closeModal();
+  window.CyberCare.showToast('✅ Profil mis à jour !', 'success');
+  window.CyberCare.initSidebar('profile');
+  buildProfile();
+}
+
+function resetProgress() {
+  const users = window.CyberCare.getUsers();
+  const idx   = users.findIndex(u => u.id === currentUser.id);
+  if (idx === -1) return;
+  users[idx].progression    = { phishing:0, mdp:0, rgpd:0, incident:0, ransomware:0, social:0 };
+  users[idx].quizScores     = [];
+  users[idx].certifications = [];
+  window.CyberCare.saveUsers(users);
+  window.CyberCare.updateSessionUser(users[idx]);
+  currentUser = users[idx];
+  window.CyberCare.showToast('🔄 Progression réinitialisée.', 'success');
+  buildProfile();
+}
+
+document.getElementById('edit-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('edit-modal')) closeModal();
+});
+</script>
+</body>
+</html>

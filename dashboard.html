@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberCare — Tableau de bord</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🛡️</div>
+    Cyber<span>Care</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html" class="nav-link active">🏠 Accueil</a></li>
+    <li><a href="modules.html"   class="nav-link">📚 Modules</a></li>
+    <li><a href="quiz.html"      class="nav-link">🧠 Quiz</a></li>
+    <li><a href="profile.html"   class="nav-link">👤 Profil</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-avatar" data-user-avatar title="Mon profil" onclick="window.location='profile.html'">?</div>
+    <button class="btn btn-outline btn-sm" data-logout>Déconnexion</button>
+  </div>
+</nav>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Menu principal</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link active" data-page="dashboard">
+          <span class="sidebar-icon">🏠</span> Tableau de bord
+        </a>
+        <a href="modules.html" class="sidebar-link" data-page="modules">
+          <span class="sidebar-icon">📚</span> Modules
+        </a>
+        <a href="quiz.html" class="sidebar-link" data-page="quiz">
+          <span class="sidebar-icon">🧠</span> Quiz
+        </a>
+        <a href="profile.html" class="sidebar-link" data-page="profile">
+          <span class="sidebar-icon">👤</span> Mon Profil
+        </a>
+      </nav>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Modules rapides</div>
+      <nav class="sidebar-nav">
+        <a href="modules.html?module=phishing"   class="sidebar-link"><span class="sidebar-icon">🎣</span> Phishing</a>
+        <a href="modules.html?module=mdp"        class="sidebar-link"><span class="sidebar-icon">🔐</span> Mots de passe</a>
+        <a href="modules.html?module=rgpd"       class="sidebar-link"><span class="sidebar-icon">⚖️</span> RGPD</a>
+        <a href="modules.html?module=incident"   class="sidebar-link"><span class="sidebar-icon">🚨</span> Incidents</a>
+        <a href="modules.html?module=ransomware" class="sidebar-link"><span class="sidebar-icon">💀</span> Ransomware</a>
+        <a href="modules.html?module=social"     class="sidebar-link"><span class="sidebar-icon">🎭</span> Ingénierie sociale</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" data-logout title="Se déconnecter">
+        <div class="sidebar-avatar" data-user-avatar>?</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" data-user-name>Chargement...</div>
+          <div class="sidebar-user-role" data-user-role></div>
+        </div>
+        <span style="color:var(--text-3);font-size:14px;margin-left:auto">↪</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content" id="dash-main"></main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const user = window.CyberCare.requireAuth();
+  if (!user) return;
+  window.CyberCare.initSidebar('dashboard');
+  buildDashboard(user);
+});
+
+function buildDashboard(user) {
+  const prog    = user.progression || {};
+  const overall = window.CyberCare.calcOverallProgress(prog);
+  const scores  = user.quizScores  || [];
+  const certs   = user.certifications || [];
+  const modules = window.CyberCare.MODULES;
+  const bestScore = scores.length ? Math.max(...scores.map(s => s.score)) : 0;
+  const doneCount = modules.filter(m => (prog[m.id] || 0) >= 100).length;
+
+  document.getElementById('dash-main').innerHTML = `
+
+    <!-- Banner -->
+    <div class="welcome-banner fade-up">
+      <div class="welcome-inner">
+        <div>
+          <h1>Bonjour, ${user.prenom} 👋</h1>
+          <p>${window.CyberCare.ROLE_LABELS[user.role] || ''} · ${user.service} · ${user.hopital}</p>
+        </div>
+        <div class="welcome-actions">
+          <a href="modules.html" class="btn-white">📚 Continuer la formation</a>
+          <a href="quiz.html"    class="btn-white-outline">🧠 Faire un quiz</a>
+        </div>
+      </div>
+      <div class="welcome-progress">
+        <div class="welcome-progress-row">
+          <span>Progression globale</span>
+          <span>${overall}%</span>
+        </div>
+        <div class="welcome-bar">
+          <div class="welcome-bar-fill" style="width:${overall}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid fade-up-2">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-blue">📚</div>
+        <div class="stat-value">${doneCount}<span style="font-size:16px;color:var(--text-3);font-weight:500">/${modules.length}</span></div>
+        <div class="stat-label">Modules terminés</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-green">🏅</div>
+        <div class="stat-value">${certs.length}</div>
+        <div class="stat-label">Certifications obtenues</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-teal">🧠</div>
+        <div class="stat-value">${scores.length}</div>
+        <div class="stat-label">Quiz complétés</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-amber">🎯</div>
+        <div class="stat-value">${bestScore ? bestScore + '%' : '—'}</div>
+        <div class="stat-label">Meilleur score</div>
+      </div>
+    </div>
+
+    <!-- Grille principale -->
+    <div class="dash-grid fade-up-3">
+
+      <!-- Progression modules -->
+      <div class="card">
+        <div class="section-title-row">
+          <h2>Progression des modules</h2>
+          <a href="modules.html" class="btn btn-outline btn-sm">Voir tout →</a>
+        </div>
+        <div class="module-progress-list">
+          ${modules.map(m => {
+            const pct = prog[m.id] || 0;
+            return `
+              <div class="module-progress-item" onclick="window.location='modules.html?module=${m.id}'">
+                <div class="module-icon" style="background:${m.gradient}">${m.icon}</div>
+                <div class="module-info">
+                  <div class="module-name">${m.titre}</div>
+                  <div class="module-meta">${m.niveau} · ${m.duree}</div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                </div>
+                <div class="module-pct">${pct}%</div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Activité + certifs -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <div class="card">
+          <div class="section-title-row"><h2>Activité récente</h2></div>
+          <div class="activity-list">
+            ${scores.length === 0 ? `
+              <div class="empty-state" style="padding:28px 0">
+                <div class="empty-state-icon">🎓</div>
+                <h3>Aucune activité</h3>
+                <p>Commencez un module pour voir votre progression ici.</p>
+              </div>` :
+              [...scores].reverse().slice(0, 5).map(s => {
+                const mod = modules.find(m => m.id === s.module);
+                return `
+                  <div class="activity-item">
+                    <div class="activity-dot" style="background:${mod?.gradient||'#e5e7eb'}">${mod?.icon||'🧠'}</div>
+                    <div>
+                      <div class="activity-text">
+                        Quiz <strong>${mod?.titre || s.module}</strong>
+                        — <span style="color:${s.score>=70?'var(--green)':'var(--amber)'};font-weight:700">${s.score}%</span>
+                      </div>
+                      <div class="activity-time">${window.CyberCare.formatDate(s.date)}</div>
+                    </div>
+                  </div>`;
+              }).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title-row"><h2>Certifications</h2></div>
+          ${certs.length === 0 ? `
+            <p style="font-size:13px;color:var(--text-3)">Obtenez 70%+ à un quiz pour décrocher votre premier badge.</p>
+            <a href="quiz.html" class="btn btn-primary btn-sm" style="margin-top:12px;display:inline-flex">Faire un quiz →</a>
+          ` : `
+            <div style="display:flex;flex-wrap:wrap;gap:7px">
+              ${certs.map(c => {
+                const mod = modules.find(m => c.startsWith(m.id));
+                return `<span class="badge badge-teal">${mod?.icon||'🏅'} ${mod?.titre||c}</span>`;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Recommandés -->
+    <div class="fade-up-3">
+      <div class="section-title-row" style="margin-bottom:14px">
+        <h2>Modules recommandés</h2>
+        <a href="modules.html" class="btn btn-outline btn-sm">Tous →</a>
+      </div>
+      <div class="modules-grid-main">
+        ${modules.filter(m => (prog[m.id]||0) < 100).slice(0,3).map(m => {
+          const pct = prog[m.id] || 0;
+          return `
+            <div class="module-card-main" onclick="window.location='modules.html?module=${m.id}'">
+              <div class="module-card-thumb" style="background:${m.gradient}">${m.icon}</div>
+              <div class="module-card-body">
+                <div class="module-card-tags">
+                  ${m.tags.map((t,i) => `<span class="badge ${t}">${m.tagLabels[i]}</span>`).join('')}
+                </div>
+                <div class="module-card-title">${m.titre}</div>
+                <div class="module-card-desc">${m.description}</div>
+                <div style="margin-bottom:10px">
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);margin-bottom:4px">
+                    <span>Progression</span><span style="font-weight:700;color:var(--blue)">${pct}%</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                </div>
+                <div class="module-card-footer">
+                  <div class="module-card-meta">
+                    <span class="module-card-meta-item">⏱ ${m.duree}</span>
+                    <span class="module-card-meta-item">🎯 ${m.niveau}</span>
+                  </div>
+                  <span class="badge badge-blue">${m.questions} questions</span>
+                </div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

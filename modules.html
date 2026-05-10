@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberCare — Modules</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo"><div class="nav-logo-icon">🛡️</div>Cyber<span>Care</span></div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html" class="nav-link">🏠 Accueil</a></li>
+    <li><a href="modules.html"   class="nav-link active">📚 Modules</a></li>
+    <li><a href="quiz.html"      class="nav-link">🧠 Quiz</a></li>
+    <li><a href="profile.html"   class="nav-link">👤 Profil</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-avatar" data-user-avatar onclick="window.location='profile.html'">?</div>
+    <button class="btn btn-outline btn-sm" data-logout>Déconnexion</button>
+  </div>
+</nav>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Menu principal</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">🏠</span> Accueil</a>
+        <a href="modules.html"   class="sidebar-link active"><span class="sidebar-icon">📚</span> Modules</a>
+        <a href="quiz.html"      class="sidebar-link"><span class="sidebar-icon">🧠</span> Quiz</a>
+        <a href="profile.html"   class="sidebar-link"><span class="sidebar-icon">👤</span> Mon Profil</a>
+      </nav>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Modules</div>
+      <nav class="sidebar-nav" id="sidebar-mod-links"></nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" data-logout>
+        <div class="sidebar-avatar" data-user-avatar>?</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" data-user-name>Chargement...</div>
+          <div class="sidebar-user-role" data-user-role></div>
+        </div>
+        <span style="color:var(--text-3);font-size:14px;margin-left:auto">↪</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content" id="modules-main"></main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+let currentUser = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  currentUser = window.CyberCare.requireAuth();
+  if (!currentUser) return;
+  window.CyberCare.initSidebar('modules');
+
+  document.getElementById('sidebar-mod-links').innerHTML =
+    window.CyberCare.MODULES.map(m =>
+      `<a href="modules.html?module=${m.id}" class="sidebar-link">
+        <span class="sidebar-icon">${m.icon}</span> ${m.titre.split(' ').slice(0,2).join(' ')}
+      </a>`
+    ).join('');
+
+  const mod = new URLSearchParams(window.location.search).get('module');
+  const found = mod && window.CyberCare.MODULES.find(m => m.id === mod);
+  found ? renderDetail(found) : renderGrid();
+});
+
+/* ── GRILLE ── */
+function renderGrid() {
+  const prog = currentUser.progression || {};
+  document.getElementById('modules-main').innerHTML = `
+    <div class="page-header fade-up">
+      <p class="page-header-label">Formation</p>
+      <h1>Modules de formation</h1>
+      <p>Renforcez vos compétences en cybersécurité médicale à votre rythme.</p>
+    </div>
+    <div class="modules-filters fade-up">
+      <button class="filter-btn active" onclick="filterCat('all',this)">Tous</button>
+      <button class="filter-btn" onclick="filterCat('Menaces',this)">⚠️ Menaces</button>
+      <button class="filter-btn" onclick="filterCat('Bonnes pratiques',this)">✅ Bonnes pratiques</button>
+      <button class="filter-btn" onclick="filterCat('Réglementation',this)">⚖️ Réglementation</button>
+      <button class="filter-btn" onclick="filterCat('Procédures',this)">📋 Procédures</button>
+    </div>
+    <div class="modules-grid-main fade-up-2" id="mod-grid">
+      ${window.CyberCare.MODULES.map(m => {
+        const pct = prog[m.id] || 0;
+        return `
+          <div class="module-card-main" data-cat="${m.categorie}" onclick="window.location='modules.html?module=${m.id}'">
+            <div class="module-card-thumb" style="background:${m.gradient}">
+              ${m.icon}
+              ${pct>=100 ? '<span style="position:absolute;top:10px;right:10px;background:var(--green);color:white;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">✅ Terminé</span>' : ''}
+            </div>
+            <div class="module-card-body">
+              <div class="module-card-tags">
+                ${m.tags.map((t,i) => `<span class="badge ${t}">${m.tagLabels[i]}</span>`).join('')}
+              </div>
+              <div class="module-card-title">${m.titre}</div>
+              <div class="module-card-desc">${m.description}</div>
+              <div style="margin-bottom:10px">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);margin-bottom:4px">
+                  <span>Progression</span><span style="font-weight:700;color:var(--blue)">${pct}%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="module-card-footer">
+                <div class="module-card-meta">
+                  <span class="module-card-meta-item">⏱ ${m.duree}</span>
+                  <span class="module-card-meta-item">🎯 ${m.niveau}</span>
+                  <span class="module-card-meta-item">❓ ${m.questions}q</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function filterCat(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.module-card-main').forEach(c =>
+    c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none'
+  );
+}
+
+/* ── DETAIL ── */
+function renderDetail(module) {
+  const prog = currentUser.progression || {};
+  const pct  = prog[module.id] || 0;
+
+  document.getElementById('modules-main').innerHTML = `
+    <div class="module-reader fade-up">
+
+      <!-- TOC -->
+      <div class="module-toc">
+        <div class="module-toc-title">Sommaire</div>
+        ${module.contenu.map((s,i) => `
+          <div class="toc-item ${i===0?'active':''}" id="toc-${i}" onclick="scrollTo(${i})">
+            <div class="toc-item-num">${i+1}</div>
+            <span>${s.titre.replace(/^\d+\.\s*/,'')}</span>
+          </div>`).join('')}
+        <div style="margin:14px 0;height:1px;background:var(--border)"></div>
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:6px">Votre progression</div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-prog" style="width:${pct}%"></div></div>
+        <div style="font-size:13px;font-weight:700;color:var(--blue);margin-top:5px">${pct}%</div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:7px">
+          <a href="quiz.html?module=${module.id}" class="btn btn-primary btn-sm" style="width:100%;justify-content:center">🧠 Faire le quiz</a>
+          <a href="modules.html" class="btn btn-outline btn-sm" style="width:100%;justify-content:center">← Tous les modules</a>
+        </div>
+      </div>
+
+      <!-- Contenu -->
+      <div class="module-content-area">
+
+        <div class="module-header-card">
+          <div class="module-header-visual" style="background:${module.gradient}">${module.icon}</div>
+          <div class="module-header-body">
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              ${module.tags.map((t,i) => `<span class="badge ${t}">${module.tagLabels[i]}</span>`).join('')}
+            </div>
+            <h1 style="font-size:22px;margin-bottom:6px">${module.titre}</h1>
+            <p>${module.description}</p>
+            <div class="module-header-meta">
+              <span class="module-header-meta-item">⏱ ${module.duree}</span>
+              <span class="module-header-meta-item">🎯 ${module.niveau}</span>
+              <span class="module-header-meta-item">❓ ${module.questions} questions</span>
+              <span class="module-header-meta-item">📖 ${module.contenu.length} sections</span>
+            </div>
+          </div>
+        </div>
+
+        ${module.contenu.map((s,i) => `
+          <div class="lesson-card" id="lesson-${i}">
+            <div class="lesson-header ${i===0?'open':''}" onclick="toggleLesson(this,${i})">
+              <div class="lesson-title">
+                <span style="width:26px;height:26px;border-radius:7px;background:${module.gradient};display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white;flex-shrink:0">${i+1}</span>
+                ${s.titre}
+              </div>
+              <span class="lesson-chevron">▼</span>
+            </div>
+            <div class="lesson-body ${i===0?'open':''}">
+              <p class="lesson-text">${s.texte}</p>
+              ${i === module.contenu.length-1 ? `
+                <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-primary" onclick="markDone('${module.id}')">✅ Marquer comme terminé</button>
+                  <a href="quiz.html?module=${module.id}" class="btn btn-teal">🧠 Tester mes connaissances</a>
+                </div>` : `
+                <div style="margin-top:14px">
+                  <button class="btn btn-outline btn-sm" onclick="openNext(${i})">Section suivante →</button>
+                </div>`}
+            </div>
+          </div>`).join('')}
+
+      </div>
+    </div>`;
+
+  if (pct === 0) {
+    window.CyberCare.updateProgress(currentUser.id, module.id, 10);
+    currentUser = window.CyberCare.getSession() || currentUser;
+  }
+}
+
+function toggleLesson(hdr, idx) {
+  const body = hdr.nextElementSibling;
+  const open = hdr.classList.contains('open');
+  hdr.classList.toggle('open', !open);
+  body.classList.toggle('open', !open);
+  document.querySelectorAll('.toc-item').forEach((t,i) => t.classList.toggle('active', i===idx));
+}
+
+function scrollTo(idx) {
+  const el = document.getElementById(`lesson-${idx}`);
+  if (!el) return;
+  el.scrollIntoView({ behavior:'smooth', block:'start' });
+  const hdr  = el.querySelector('.lesson-header');
+  const body = el.querySelector('.lesson-body');
+  if (!hdr.classList.contains('open')) { hdr.classList.add('open'); body.classList.add('open'); }
+  document.querySelectorAll('.toc-item').forEach((t,i) => t.classList.toggle('active', i===idx));
+}
+
+function openNext(idx) { scrollTo(idx+1); }
+
+function markDone(moduleId) {
+  window.CyberCare.updateProgress(currentUser.id, moduleId, 100);
+  currentUser = window.CyberCare.getSession() || currentUser;
+  const fill = document.getElementById('toc-prog');
+  if (fill) fill.style.width = '100%';
+  window.CyberCare.showToast('🎉 Module terminé ! Faites maintenant le quiz.', 'success');
+}
+</script>
+</body>
+</html>
